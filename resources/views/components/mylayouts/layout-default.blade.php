@@ -65,14 +65,14 @@
             <div class="collapse navbar-collapse" id="ftco-nav">
                 <ul class="navbar-nav ml-auto">
                     <li class="nav-item"><a href="{{ route('home.index') }}" class="nav-link">Home</a></li>
-                    <li class="nav-item"><a href="{{ route('store.index') }}" class="nav-link">Shop</a></li>
+                    <li class="nav-item"><a href="{{ route('shop.index') }}" class="nav-link">Shop</a></li>
 
                     @auth
                     <li class="nav-item dropdown active">
                         <a class="nav-link dropdown-toggle" href="#" id="dropdown04" data-toggle="dropdown"
                             aria-haspopup="true" aria-expanded="false">Profile</a>
                         <div class="dropdown-menu" aria-labelledby="dropdown04">
-                            <a class="dropdown-item" href="{{ route('store.index') }}">Shop</a>
+                            <a class="dropdown-item" href="{{ route('shop.index') }}">Shop</a>
                             <a class="dropdown-item" href="{{ route('cart.index') }}">Cart</a>
                             <a class="dropdown-item" href="#">Order History</a>
 

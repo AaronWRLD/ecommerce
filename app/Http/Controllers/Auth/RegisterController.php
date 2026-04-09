@@ -25,15 +25,11 @@ class RegisterController extends Controller
 
     /**
      * Where to redirect users after registration.
-     *
-     * @var string
      */
     protected $redirectTo = '/home';
 
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -42,31 +38,42 @@ class RegisterController extends Controller
 
     /**
      * Get a validator for an incoming registration request.
-     *
-     * @param  array  $data
-     * @return \Illuminate\Contracts\Validation\Validator
      */
     protected function validator(array $data)
     {
         return Validator::make($data, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'Firstname' => ['required', 'string', 'max:255'],
+            'Lastname' => ['required', 'string', 'max:255'],
+            'Email_Address' => ['required', 'string', 'email', 'max:255', 'unique:User_Accounts,Email_Address'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'Contact_Number' => ['required', 'string', 'max:15'],
+            'Home_Address' => ['required', 'string'],
+            'Relationship_To_Patient' => ['required', 'string'],
+            'Patient_Setting' => ['required', 'string'],
+            // Conditional validation for Elderly Home
+            'Home_Name' => ['required_if:Patient_Setting,Elderly Home'],
+            'Home_Location' => ['required_if:Patient_Setting,Elderly Home'],
         ]);
     }
 
     /**
      * Create a new user instance after a valid registration.
-     *
-     * @param  array  $data
-     * @return \App\Models\User
      */
     protected function create(array $data)
     {
         return User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
+            'Firstname' => $data['Firstname'],
+            'Lastname' => $data['Lastname'],
+            'Email_Address' => $data['Email_Address'],
+            'Password_Hash' => Hash::make($data['password']),
+            'Contact_Number' => $data['Contact_Number'],
+            'Home_Address' => $data['Home_Address'],
+            'Relationship_To_Patient' => $data['Relationship_To_Patient'],
+            'Patient_Setting' => $data['Patient_Setting'],
+            'Home_Name' => $data['Home_Name'] ?? null,
+            'Home_Location' => $data['Home_Location'] ?? null,
+            'Current_Loyalty_Points' => 0,
+            'Account_Status' => 'Active',
         ]);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,11 +12,15 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            GroupSeeder::class,
+            // Keep your existing ones if you need them, but add this:
+            ProductSeeder::class,
+
+            /* GroupSeeder::class,
             UserSeeder::class,
             AddressSeeder::class,
             ShippingSeeder::class,
             AppSeeder::class,
+            */
         ]);
     }
 }

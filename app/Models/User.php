@@ -2,73 +2,88 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use HasFactory;
-    use Notifiable;
+    use HasFactory, Notifiable;
+
+    /**
+     * Map this model to your custom student-professional table name.
+     */
+    protected $table = 'User_Accounts';
+
+    /**
+     * Define your custom Primary Key.
+     */
+    protected $primaryKey = 'User_ID';
 
     /**
      * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
+     * These MUST match the names in your Migration file.
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
+        'Firstname',
+        'Lastname',
+        'Email_Address',
+        'Password_Hash',
+        'Contact_Number',
+        'Home_Address',
+        'Relationship_To_Patient',
+        'Patient_Setting',
+        'Home_Name',
+        'Home_Location',
+        'Current_Loyalty_Points',
+        'Account_Status',
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
+     * Attributes hidden for security.
      */
     protected $hidden = [
-        'password',
+        'Password_Hash',
         'remember_token',
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Tell Laravel to use 'Password_Hash' instead of 'password' for authentication.
+     */
+    public function getAuthPassword()
+    {
+        return $this->Password_Hash;
+    }
+
+    /**
+     * Casting for dates and types.
      */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'Password_Hash' => 'hashed',
         ];
     }
 
-
-
     /**
-     *  =============== RELATIONSHIPS  ===============
+     * =============== RELATIONSHIPS  ===============
      */
 
+    // Example: If you have a loyalty ledger later
+    /*
+    public function loyaltyTransactions()
+    {
+        return $this->hasMany(Loyalty_Ledger::class, 'User_ID', 'User_ID');
+    }
+    */
 
     /**
-     *  =============== SCOPES  ===============
-     */
-
-
-    /**
-     *  =============== FUNCTIONS  ===============
+     * =============== FUNCTIONS  ===============
      */
 
     public function getGroups(): array
     {
         return [];
     }
-
-
-
-
-
 }
