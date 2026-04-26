@@ -12,27 +12,37 @@ class CartController extends Controller
      */
     public function index()
     {
-        // Retrieve the cart from the session
         $cart = session()->get('cart', []);
-
-        // Return the cart view with the data
         return view('cart.index', compact('cart'));
     }
 
     /**
      * This handles updating quantities from the cart page.
      */
-    public function store(Request $request)
+    public function update(Request $request)
     {
-        // Implementation for updating quantities would go here
-        return redirect()->back()->with('success', 'Cart updated!');
+        if($request->id && $request->quantity) {
+            $cart = session()->get('cart', []);
+            $cart[$request->id]["quantity"] = $request->quantity;
+            session()->put('cart', $cart);
+            return redirect()->back()->with('success', 'Cart updated successfully!');
+        }
     }
 
     /**
      * Add a product to the session-based cart.
+     * UPDATED: Now uses Request to grab the ID from the form
      */
-    public function addToCartFromStore($id)
+    public function addToCartFromStore(Request $request)
     {
+        // 🚨 Grab the ID from the hidden input field in your form 🚨
+        $id = $request->input('product_id');
+
+        if (!$id) {
+            return redirect()->back()->with('error', 'No product specified!');
+        }
+
+        // Using your exact DB table name 'Product_Catalog'
         $product = DB::table('Product_Catalog')->where('Product_ID', $id)->first();
 
         if (!$product) {
@@ -49,13 +59,12 @@ class CartController extends Controller
                 "quantity" => 1,
                 "price" => $product->Price,
                 "points" => $product->Points_Value,
-                "image" => $product->Image_Path ?? 'https://via.placeholder.com/150'
+                "image" => $product->Image_Path ?? 'template_default/images/product-placeholder.jpg'
             ];
         }
 
         session()->put('cart', $cart);
-
-        return redirect()->back()->with('success', 'Product added to cart successfully!');
+        return redirect()->back()->with('success', 'Added to cart!');
     }
 
     /**
@@ -70,6 +79,6 @@ class CartController extends Controller
             session()->put('cart', $cart);
         }
 
-        return redirect()->back()->with('success', 'Product removed successfully!');
+        return redirect()->back()->with('success', 'Product removed!');
     }
 }

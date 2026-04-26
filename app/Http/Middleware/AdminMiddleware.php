@@ -5,21 +5,22 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Support\Facades\Auth;
 
 class AdminMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
-    public function handle(Request $request, Closure $next): Response
+    public function handle($request, \Closure $next)
     {
+        // 1. Check if the user is logged in
+        if (auth()->check()) {
 
-        if (!auth()->user()->role == 'admin') {
-            return redirect('/home')->with('message', 'Access Denied. Please log in as an Admin');
+            // 2. Check if their database email matches your .env admin email
+            if (auth()->user()->Email_Address === env('ADMIN_EMAIL')) {
+                return $next($request); // Let them into the dashboard!
+            }
         }
 
-        return $next($request);
+        // 3. If they aren't the admin, kick them back to the home page
+        return redirect('/home')->with('error', 'Access Denied. You are not an admin.');
     }
 }

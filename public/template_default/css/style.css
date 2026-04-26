@@ -10668,3 +10668,96 @@ textarea.form-control {
   100% {
     stroke-dasharray: 89, 200;
     stroke-dashoffset: -136px; } }
+
+ /* ==========================================================================
+   AARON'S LUXURY MEDICAL BRAND OVERRIDES
+   ========================================================================== */
+
+:root {
+  --luxury-teal: #004D40;    /* Deep Professional Medical Teal */
+  --luxury-gold: #D4AF37;    /* Premium Metallic Gold */
+  --accent-mint: #F1F8E9;    /* Soft background accent */
+}
+
+/* 1. Navbar & Branding */
+.ftco-navbar-light .navbar-brand {
+    color: var(--luxury-teal) !important;
+}
+
+.ftco-navbar-light.scrolled .nav-item.active > a {
+    color: var(--luxury-teal) !important;
+}
+
+/* 2. Global Buttons - Overriding the template's tan (#dbcc8f) */
+.btn.btn-primary,
+.bg-primary,
+.ftco-navbar-light .navbar-nav > .nav-item.cta > a {
+    background: var(--luxury-teal) !important;
+    border-color: var(--luxury-teal) !important;
+    color: #ffffff !important;
+}
+
+.btn.btn-primary:hover {
+    background: var(--luxury-gold) !important;
+    border-color: var(--luxury-gold) !important;
+    box-shadow: 0px 10px 20px rgba(0, 77, 64, 0.2);
+}
+
+/* 3. Loyalty Points Badges - Using the Gold */
+.status, .badge-primary {
+    background: var(--luxury-gold) !important;
+    color: #000000 !important; /* Black text on gold for readability */
+    font-weight: 700 !important;
+}
+
+/* 4. Product Card Enhancements */
+.product .img-prod .overlay {
+    background: var(--luxury-teal) !important;
+    opacity: 0.1; /* Subtle tint on hover */
+}
+
+.product .text h3 a {
+    color: var(--luxury-teal);
+}
+
+.product .text h3 a:hover {
+    color: var(--luxury-gold);
+}
+
+/* 5. Pricing & Icons */
+.text-primary, .product-details .price span, .ftco-footer-social li a {
+    color: var(--luxury-teal) !important;
+}
+
+.ftco-footer-social li a {
+    background: var(--luxury-teal) !important;
+}
+
+.ftco-footer-social li a:hover {
+    background: var(--luxury-gold) !important;
+}
+
+/* --- QUICK PREVIEW COLORS --- */
+:root {
+  --luxury-teal: #004D40;
+  --luxury-gold: #D4AF37;
+}
+
+/* Force colors on the template */
+.btn-primary, .bg-primary {
+    background-color: var(--luxury-teal) !important;
+    border-color: var(--luxury-teal) !important;
+}
+
+.btn-primary:hover {
+    background-color: var(--luxury-gold) !important;
+    border-color: var(--luxury-gold) !important;
+}
+
+.text-primary, a {
+    color: var(--luxury-teal) !important;
+}
+
+.navbar-brand, h1, h2 {
+    color: var(--luxury-teal) !important;
+}

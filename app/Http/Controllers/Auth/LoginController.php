@@ -41,4 +41,22 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
     }
+
+    /**
+     * 3. The user has been authenticated. Redirect admins to the dashboard.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  mixed  $user
+     * @return mixed
+     */
+    protected function authenticated(Request $request, $user)
+    {
+        // Check if the person who just logged in is the Admin
+        if ($user->Email_Address === env('ADMIN_EMAIL')) {
+            return redirect('/admin/dashboard');
+        }
+
+        // If it is just a regular customer, send them to the home page
+        return redirect('/home');
+    }
 }

@@ -6,19 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class LoyaltyLedger extends Model
 {
+    // Update this to your ACTUAL table name from phpMyAdmin
     protected $table = 'Loyalty_Ledger';
     protected $primaryKey = 'Ledger_ID';
+    protected $guarded = [];
 
-    protected $fillable = [
-        'User_ID',
-        'Points_Change',
-        'Activity_Type',
-        'Description',
-    ];
-
-    // This links the Ledger back to the User
+    // This links the ledger entry to the User
     public function user()
     {
-        return $this->belongsTo(User::class, 'User_ID');
+        return $this->belongsTo(User::class, 'User_ID', 'User_ID');
     }
 }
+

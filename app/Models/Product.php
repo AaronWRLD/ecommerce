@@ -2,44 +2,23 @@
 
 namespace App\Models;
 
-use App\Helpers\ProductCollectionHelper;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
     use HasFactory;
 
+    // 1. Tell Laravel exactly which table to look at
+    protected $table = 'Product_Catalog';
 
-    /**
-     * Create a new Eloquent Collection instance.
-     *
-     * @param  array<int, \Illuminate\Database\Eloquent\Model>  $models
-     * @return \Illuminate\Database\Eloquent\Collection<int, \Illuminate\Database\Eloquent\Model>
-     */
-    public function newCollection(array $models = []): Collection
-    {
-        return new ProductCollectionHelper($models);
-    }
+    // 2. Tell Laravel that your ID isn't just "id", it's "Product_ID"
+    protected $primaryKey = 'Product_ID';
 
-    /**
-     *  =============== RELATIONSHIPS  ===============
-     */
+    // 3. Since your table already has data, let's make sure Laravel can write to it
+    protected $guarded = [];
 
-
-    /**
-     *  =============== SCOPES  ===============
-     */
-
-
-    /**
-     *  =============== FUNCTIONS  ===============
-     */
-
-
-
-
-
+    // Optional: If you see "created_at" column errors, and your table
+    // doesn't use them, uncomment the line below:
+    // public $timestamps = false;
 }

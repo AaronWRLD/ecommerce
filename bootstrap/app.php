@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Http\Middleware\AdminMiddleware; // <-- Don't forget this line!
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,10 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Source: https://laravel.com/docs/11.x/middleware#middleware-aliases
+
+        // This is the "nickname" we will use in our routes file
         $middleware->alias([
-            'isAdmin' => AdminMiddleware::class
+            'isAdmin' => AdminMiddleware::class,
         ]);
+
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
