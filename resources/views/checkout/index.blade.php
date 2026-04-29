@@ -1,92 +1,223 @@
 @extends('components.mylayouts.layout-default')
 
+@section('title', 'Secure Checkout - ElderEaseTT')
+
 @section('content')
-<div class="hero-wrap hero-bread" style="background: var(--luxury-teal); padding: 4em 0;">
-    <div class="container text-center">
-        <h1 style="color: var(--luxury-gold) !important; font-weight: 800;">Secure Checkout</h1>
-        <p style="color: #fff; font-weight: 600; text-transform: uppercase;">Fast Delivery Across Trinidad & Tobago</p>
+
+<div class="ee-checkout-hero">
+    <div class="container">
+        <div class="ee-checkout-hero-content">
+            <span class="ee-shop-badge">Secure Checkout</span>
+            <h1>Complete Your Order</h1>
+            <p>
+                Confirm your delivery details, review your tier discount, and pay securely with Stripe.
+            </p>
+        </div>
     </div>
 </div>
 
-<section class="ftco-section">
+<section class="ee-checkout-section">
     <div class="container">
-        <form action="{{ route('checkout.store') }}" method="POST" class="billing-form">
+
+        <form action="{{ route('checkout.process') }}" method="POST">
             @csrf
+
             <div class="row">
+
                 {{-- Delivery Details --}}
-                <div class="col-xl-8 ftco-animate">
-                    <h3 class="mb-4 billing-heading" style="color: var(--luxury-teal); font-weight: 800;">Delivery Address</h3>
-                    <div class="row align-items-end">
-                        <div class="col-md-12">
-                            <div class="form-group">
+                <div class="col-lg-8 mb-4">
+                    <div class="ee-checkout-card">
+
+                        <h2>Delivery Details</h2>
+                        <p class="ee-checkout-muted">
+                            Please confirm where your ElderEaseTT care supplies should be delivered.
+                        </p>
+
+                        <div class="row">
+
+                            <div class="col-md-12 mb-3">
                                 <label>Full Name</label>
-                                <input type="text" class="form-control" name="full_name" value="{{ Auth::user()->Firstname }} {{ Auth::user()->Lastname }}" required>
+                                <input type="text"
+                                       name="full_name"
+                                       class="form-control @error('full_name') is-invalid @enderror"
+                                       value="{{ old('full_name', Auth::user()->Firstname . ' ' . Auth::user()->Lastname) }}"
+                                       required>
+
+                                @error('full_name')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
                             </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <label>Street Address</label>
-                                <input type="text" class="form-control" name="address" placeholder="House number and street name" required>
+
+                            <div class="col-md-12 mb-3">
+                                <label>Delivery Address</label>
+                                <input type="text"
+                                       name="address"
+                                       class="form-control @error('address') is-invalid @enderror"
+                                       value="{{ old('address', Auth::user()->Home_Address) }}"
+                                       placeholder="House number and street name"
+                                       required>
+
+                                @error('address')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
+
+                            <div class="col-md-6 mb-3">
                                 <label>Town / City</label>
-                                <input type="text" class="form-control" name="city" placeholder="e.g. Chaguanas or San Fernando" required>
+                                <input type="text"
+                                       name="city"
+                                       class="form-control @error('city') is-invalid @enderror"
+                                       value="{{ old('city') }}"
+                                       placeholder="e.g. Chaguanas, San Fernando"
+                                       required>
+
+                                @error('city')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Phone Number</label>
+                                <input type="text"
+                                       name="phone"
+                                       class="form-control @error('phone') is-invalid @enderror"
+                                       value="{{ old('phone', Auth::user()->Contact_Number) }}"
+                                       required>
+
+                                @error('phone')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                        </div>
+
+                        <div class="ee-payment-box mt-4">
+                            <div class="ee-payment-icon">🏆</div>
+
+                            <div>
+                                <h4>{{ $tier['name'] }} Tier Applied</h4>
+
+                                @if($discountRate > 0)
+                                    <p>
+                                        Your current tier gives you a {{ $discountRate }}% discount on this order.
+                                    </p>
+                                @else
+                                    <p>
+                                        You are currently in the Bronze tier. Keep earning points to unlock discounts.
+                                    </p>
+                                @endif
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>Phone</label>
-                                <input type="text" class="form-control" name="phone" value="{{ Auth::user()->Contact_Number }}" required>
+
+                        <div class="ee-payment-box mt-3">
+                            <div class="ee-payment-icon">🔒</div>
+
+                            <div>
+                                <h4>Stripe Secure Payment</h4>
+                                <p>
+                                    After clicking the button, you will be redirected to Stripe to complete your payment safely.
+                                </p>
                             </div>
                         </div>
+
+                        <div class="ee-payment-box mt-3">
+                            <div class="ee-payment-icon">📦</div>
+
+                            <div>
+                                <h4>Delivery Information</h4>
+                                <p>
+                                    Delivery across Trinidad and Tobago is currently free for this project prototype.
+                                </p>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
-                {{-- Order Summary Sidebar --}}
-                <div class="col-xl-4">
-                    <div class="row mt-5 pt-3">
-                        <div class="col-md-12">
-                            <div class="cart-detail p-3 p-md-4 bg-white shadow-sm" style="border-radius: 15px; border-top: 5px solid var(--luxury-gold);">
-                                <h3 class="billing-heading mb-4" style="color: var(--luxury-teal); font-weight: 800;">Order Summary</h3>
-                                <p class="d-flex">
-                                    <span>Subtotal</span>
-                                    <span>${{ number_format($subtotal, 2) }}</span>
-                                </p>
-                                <p class="d-flex">
-                                    <span>Delivery</span>
-                                    <span class="text-success">FREE</span>
-                                </p>
-                                <hr>
-                                <p class="d-flex total-price">
-                                    <span>Total</span>
-                                    <span style="color: var(--luxury-teal); font-weight: 900;">${{ number_format($subtotal, 2) }}</span>
-                                </p>
+                {{-- Order Summary --}}
+                <div class="col-lg-4">
+                    <div class="ee-checkout-summary">
 
-                                <div class="loyalty-reward w-100 text-center mt-3">
-                                    Total Rewards Earned: {{ $totalPoints }} Pts
+                        <h2>Order Summary</h2>
+
+                        @foreach($cart as $id => $item)
+                            <div class="ee-checkout-item">
+                                <div>
+                                    <strong>{{ $item['name'] }}</strong>
+                                    <span>Qty: {{ $item['quantity'] }}</span>
                                 </div>
+
+                                <p>
+                                    ${{ number_format($item['price'] * $item['quantity'], 2) }}
+                                </p>
                             </div>
+                        @endforeach
+
+                        <hr>
+
+                        <div class="ee-summary-line">
+                            <span>Subtotal</span>
+                            <strong>${{ number_format($subtotal, 2) }}</strong>
                         </div>
 
-                        <div class="col-md-12 mt-4">
-                            <div class="cart-detail p-3 p-md-4 bg-white shadow-sm" style="border-radius: 15px;">
-                                <h3 class="billing-heading mb-4" style="color: var(--luxury-teal); font-weight: 800;">Payment Method</h3>
-                                <div class="form-group">
-                                    <div class="col-md-12">
-                                        <div class="radio">
-                                            <label><input type="radio" name="payment" class="mr-2" checked> Cash on Delivery</label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <p><button type="submit" class="btn btn-primary py-3 px-4 w-100">Place Order</button></p>
-                            </div>
+                        <div class="ee-summary-line">
+                            <span>Your Tier</span>
+                            <strong>{{ $tier['name'] }}</strong>
                         </div>
+
+                        @if($discountRate > 0)
+                            <div class="ee-summary-line ee-discount-line">
+                                <span>Tier Discount ({{ $discountRate }}%)</span>
+                                <strong>- ${{ number_format($discountAmount, 2) }}</strong>
+                            </div>
+                        @else
+                            <div class="ee-summary-line">
+                                <span>Tier Discount</span>
+                                <strong>No discount yet</strong>
+                            </div>
+                        @endif
+
+                        <div class="ee-summary-line">
+                            <span>Delivery</span>
+                            <strong class="text-success">
+                                {{ $deliveryFee > 0 ? '$' . number_format($deliveryFee, 2) : 'FREE' }}
+                            </strong>
+                        </div>
+
+                        <div class="ee-summary-line ee-summary-points">
+                            <span>Rewards Earned</span>
+                            <strong>+{{ $totalPoints }} pts</strong>
+                        </div>
+
+                        <hr>
+
+                        <div class="ee-summary-total">
+                            <span>Total</span>
+                            <strong>${{ number_format($grandTotal, 2) }}</strong>
+                        </div>
+
+                        @if($discountRate > 0)
+                            <div class="ee-savings-message">
+                                You saved ${{ number_format($discountAmount, 2) }} with your {{ $tier['name'] }} tier.
+                            </div>
+                        @endif
+
+                        <button type="submit" class="btn btn-primary btn-block ee-stripe-btn">
+                            Pay with Stripe
+                        </button>
+
+                        <a href="{{ route('cart.index') }}" class="ee-back-cart-link">
+                            Back to Cart
+                        </a>
+
                     </div>
                 </div>
+
             </div>
+
         </form>
+
     </div>
 </section>
+
 @endsection

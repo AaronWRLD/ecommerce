@@ -7,69 +7,93 @@ use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
-    /**
-     * Display the shopping cart.
-     */
     public function index()
     {
         $cart = session()->get('cart', []);
+
         return view('cart.index', compact('cart'));
     }
 
-    /**
-     * This handles updating quantities from the cart page.
-     */
-    public function update(Request $request)
+    public function store(Request $request)
     {
-        if($request->id && $request->quantity) {
-            $cart = session()->get('cart', []);
-            $cart[$request->id]["quantity"] = $request->quantity;
-            session()->put('cart', $cart);
-            return redirect()->back()->with('success', 'Cart updated successfully!');
-        }
+        $request->validate([
+            'product_id' => ['required'],
+        ]);
+
+        return $this->addProductToCart($request->product_id, 1);
     }
 
-    /**
-     * Add a product to the session-based cart.
-     * UPDATED: Now uses Request to grab the ID from the form
-     */
-    public function addToCartFromStore(Request $request)
+    public function add($id)
     {
-        // 🚨 Grab the ID from the hidden input field in your form 🚨
-        $id = $request->input('product_id');
+        return $this->addProductToCart($id, 1);
+    }
 
-        if (!$id) {
-            return redirect()->back()->with('error', 'No product specified!');
-        }
-
-        // Using your exact DB table name 'Product_Catalog'
-        $product = DB::table('Product_Catalog')->where('Product_ID', $id)->first();
+    private function addProductToCart($id, $quantity = 1)
+    {
+        $product = DB::table('Product_Catalog')
+            ->where('Product_ID', $id)
+            ->first();
 
         if (!$product) {
-            return redirect()->back()->with('error', 'Product not found!');
+            return redirect()->back()->with('error', 'Product not found.');
+        }
+
+        if (isset($product->Stock_Quantity) && $product->Stock_Quantity <= 0) {
+            return redirect()->back()->with('error', 'This product is currently out of stock.');
         }
 
         $cart = session()->get('cart', []);
 
-        if (isset($cart[$id])) {
-            $cart[$id]['quantity']++;
-        } else {
-            $cart[$id] = [
-                "name" => $product->Product_Name,
-                "quantity" => 1,
-                "price" => $product->Price,
-                "points" => $product->Points_Value,
-                "image" => $product->Image_Path ?? 'template_default/images/product-placeholder.jpg'
-            ];
+        $currentQuantity = $cart[$id]['quantity'] ?? 0;
+        $newQuantity = $currentQuantity + $quantity;
+
+        if (isset($product->Stock_Quantity) && $newQuantity > $product->Stock_Quantity) {
+            return redirect()->back()->with('error', 'Not enough stock available for this product.');
         }
 
+        $cart[$id] = [
+            'name' => $product->Product_Name,
+            'quantity' => $newQuantity,
+            'price' => $product->Price,
+            'points' => $product->Points_Value ?? floor($product->Price / 10),
+            'image' => $product->Image_Path ?? 'template_default/images/product-1.jpg',
+            'category' => $product->Category ?? 'Medical Supply',
+        ];
+
         session()->put('cart', $cart);
-        return redirect()->back()->with('success', 'Added to cart!');
+
+        return redirect()->back()->with('success', 'Product added to cart successfully!');
     }
 
-    /**
-     * Remove an item from the cart.
-     */
+    public function update(Request $request)
+    {
+        $cart = session()->get('cart', []);
+
+        if ($request->has('id') && $request->has('quantity')) {
+            $id = $request->id;
+            $quantity = max(1, (int) $request->quantity);
+
+            if (!isset($cart[$id])) {
+                return redirect()->back()->with('error', 'Cart item not found.');
+            }
+
+            $product = DB::table('Product_Catalog')
+                ->where('Product_ID', $id)
+                ->first();
+
+            if ($product && isset($product->Stock_Quantity) && $quantity > $product->Stock_Quantity) {
+                return redirect()->back()->with('error', 'Not enough stock available.');
+            }
+
+            $cart[$id]['quantity'] = $quantity;
+            session()->put('cart', $cart);
+
+            return redirect()->back()->with('success', 'Cart updated successfully!');
+        }
+
+        return redirect()->back()->with('error', 'Unable to update cart.');
+    }
+
     public function destroy($id)
     {
         $cart = session()->get('cart', []);
@@ -79,6 +103,13 @@ class CartController extends Controller
             session()->put('cart', $cart);
         }
 
-        return redirect()->back()->with('success', 'Product removed!');
+        return redirect()->back()->with('success', 'Product removed from cart.');
+    }
+
+    public function clear()
+    {
+        session()->forget('cart');
+
+        return redirect()->route('cart.index')->with('success', 'Cart cleared successfully.');
     }
 }

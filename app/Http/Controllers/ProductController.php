@@ -2,41 +2,54 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\RecommendationHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
-    /**
-     * Pulls data from the 'product_catalog' table
-     */
     public function index(Request $request)
     {
-        // 1. Initialize query on your specific table name
-        $query = DB::table('product_catalog');
+        $query = DB::table('Product_Catalog');
 
-        // 2. Search by Product_Name
         if ($request->filled('search')) {
-            $query->where('Product_Name', 'like', '%' . $request->search . '%');
+            RecommendationHelper::trackSearch($request->search);
+
+            $query->where(function ($q) use ($request) {
+                $q->where('Product_Name', 'like', '%' . $request->search . '%')
+                  ->orWhere('Category', 'like', '%' . $request->search . '%')
+                  ->orWhere('Description', 'like', '%' . $request->search . '%');
+            });
         }
 
-        // 3. Filter by Category
         if ($request->filled('category')) {
+            RecommendationHelper::trackCategory($request->category);
+
             $query->where('Category', $request->category);
         }
 
-        // 4. Sorting Logic
-        if ($request->sort == 'price_low') {
+        if ($request->sort === 'price_low') {
             $query->orderBy('Price', 'asc');
-        } elseif ($request->sort == 'price_high') {
+        } elseif ($request->sort === 'price_high') {
             $query->orderBy('Price', 'desc');
+        } elseif ($request->sort === 'name_az') {
+            $query->orderBy('Product_Name', 'asc');
         } else {
-            $query->latest('created_at');
+            $query->orderBy('Product_ID', 'desc');
         }
 
-        // 5. Paginate results (9 per page)
-        $products = $query->paginate(9);
+        $products = $query->paginate(9)->appends($request->query());
 
-        return view('shop.index', compact('products'));
+        $categories = DB::table('Product_Catalog')
+            ->select('Category')
+            ->whereNotNull('Category')
+            ->where('Category', '!=', '')
+            ->distinct()
+            ->orderBy('Category')
+            ->pluck('Category');
+
+        $recommendedProducts = RecommendationHelper::getRecommendedProducts(4);
+
+        return view('shop.index', compact('products', 'categories', 'recommendedProducts'));
     }
 }
